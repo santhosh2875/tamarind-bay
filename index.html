@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tamarind Bay | Villa resort, South Goa</title>
+  <meta name="description" content="Tamarind Bay is a resort of five villas around a private bay in South Goa. Pick a villa on the picture of the bay, open it up and walk through its rooms.">
+  <meta name="theme-color" content="#f3e9d8">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="mark" href="#/" id="home"><span id="markName">Tamarind Bay</span> <small id="markKind">Villa resort, South Goa</small></a>
+    <a class="btn" id="enquire" href="#">Ask for dates</a>
+  </header>
+
+  <main>
+    <!-- 1. The bay from above: a pin on every villa -->
+    <section class="view view-bay" id="viewBay" aria-labelledby="bayTitle">
+      <div class="frame" id="bayFrame">
+        <div id="bayPic"></div>
+        <div class="pins" id="pins"></div>
+      </div>
+
+      <div class="lead">
+        <h1 id="bayTitle" tabindex="-1"></h1>
+        <p id="bayIntro"></p>
+        <dl class="facts" id="bayFacts"></dl>
+      </div>
+
+      <!-- The same villas as cards: the way in on phones and by keyboard -->
+      <ul class="tray" id="tray" aria-label="The villas"></ul>
+
+      <div class="spot-list">
+        <h2>Around the bay</h2>
+        <ul id="spotList"></ul>
+      </div>
+    </section>
+
+    <!-- 2. A villa: its cutaway picture, with a dot on every room -->
+    <section class="view view-villa" id="viewVilla" aria-labelledby="villaName" hidden>
+      <aside class="panel">
+        <p class="panel-where" id="villaWhere"></p>
+        <h2 id="villaName" tabindex="-1"></h2>
+        <p class="panel-text" id="villaText"></p>
+        <dl class="panel-facts" id="villaFacts"></dl>
+        <ul class="room-list" id="roomList"></ul>
+
+        <div class="stay">
+          <div class="stay-row">
+            <span id="nightsLabel">Nights</span>
+            <div class="stepper" role="group" aria-labelledby="nightsLabel">
+              <button type="button" id="nightsLess" aria-label="One night fewer">&minus;</button>
+              <output id="nights" aria-live="polite"></output>
+              <button type="button" id="nightsMore" aria-label="One night more">+</button>
+            </div>
+          </div>
+          <p class="stay-total" id="stayTotal"></p>
+          <p class="stay-note" id="stayNote"></p>
+        </div>
+
+        <div class="panel-actions">
+          <a class="btn" id="villaEnquire" href="#">Ask for dates</a>
+          <a class="btn btn-line" href="#/">Back to the bay</a>
+        </div>
+        <p class="small-print">Demo site. The resort, prices and contact details are invented, and the pictures are computer-generated.</p>
+      </aside>
+      <div class="plan">
+        <div class="plan-frame" id="planFrame">
+          <div id="planPic"></div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. A room: one full-screen picture -->
+    <section class="view view-room" id="viewRoom" aria-labelledby="roomName" hidden>
+      <div class="room-pics" id="roomPics"></div>
+      <div class="room-copy">
+        <p class="room-where" id="roomWhere"></p>
+        <h2 id="roomName" tabindex="-1"></h2>
+        <p class="room-text" id="roomText"></p>
+        <a class="back" id="roomBack" href="#/">Back to the villa</a>
+      </div>
+      <ul class="thumbs" id="thumbs" aria-label="Other rooms in this villa"></ul>
+    </section>
+  </main>
+
+  <p class="place-read" id="placeRead" hidden></p>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picture guide | Tamarind Bay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400..600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #f3e9d8;
+      --sheet: #fcf7ee;
+      --ink: #22302c;
+      --ink-soft: #5f6b63;
+      --line: #dfd2bb;
+      --accent: #c2582f;
+      --accent-deep: #9f4420;
+      --tint: #f1e3cc;
+      --sand: #f6d9b8;
+      --ok: #2d7a4f;
+      --display: "Fraunces", Georgia, serif;
+      --text: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    a { color: var(--accent); }
+    code { font-family: var(--mono); font-size: 0.88em; background: var(--tint); padding: 0.1em 0.35em; border-radius: 4px; }
+
+    /* ---------- Sticky bar: how many pictures are in the folder ---------- */
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding: 10px clamp(16px, 4vw, 40px);
+      background: rgba(243, 233, 216, 0.94);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 500; }
+    .meter { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .meter span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 300ms ease; }
+
+    .linkbtn {
+      border: 0; background: none; padding: 0; font: inherit; font-size: 0.9rem;
+      color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    }
+
+    /* ---------- Page ---------- */
+    main { max-width: 860px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 40px) 80px; }
+
+    h1 { margin: 0 0 0.25em; font-family: var(--display); font-weight: 400; font-size: clamp(2.3rem, 5.4vw, 3.5rem); line-height: 1.04; }
+    .lede { margin: 0 0 24px; max-width: 62ch; color: var(--ink-soft); font-size: 1.05rem; }
+
+    .step { margin-top: clamp(40px, 7vw, 72px); }
+    .step > h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 6px; font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+    .step > h2 .num { font-family: var(--display); font-weight: 400; font-size: 2.4rem; color: var(--accent); }
+    .step > p { margin: 0 0 18px; max-width: 66ch; color: var(--ink-soft); }
+
+    /* Model recommendation */
+    .model { padding: 18px 20px; border-radius: 10px; background: var(--ink); color: var(--sheet); }
+    .model .label { margin: 0; font-size: 0.85rem; color: rgba(251, 252, 251, 0.7); }
+    .model .name { margin: 2px 0 6px; font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+    .model .why { margin: 0 0 12px; max-width: 64ch; color: rgba(251, 252, 251, 0.86); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .chips li { padding: 4px 11px; border-radius: 999px; background: rgba(240, 217, 164, 0.14); border: 1px solid rgba(240, 217, 164, 0.5); color: var(--sand); font-size: 0.88rem; font-weight: 500; }
+
+    /* One card per picture */
+    .asset { margin-top: 14px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; }
+    .asset.is-found { border-color: var(--ok); }
+    .asset-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+    .asset-head h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+    .status { margin-left: auto; padding: 2px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: var(--page); color: var(--ink-soft); border: 1px solid var(--line); }
+    .is-found .status { background: #dff1e4; color: var(--ok); border-color: #a9d6b8; }
+
+    .pic-num { padding: 2px 10px; border-radius: 999px; background: var(--ink); color: var(--sheet); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+    .attach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; padding: 9px 12px; border-radius: 8px; background: #f8ecd0; border: 1px solid #e6d3a3; font-size: 0.95rem; }
+    .attach.is-none { background: var(--page); border-color: var(--line); color: var(--ink-soft); }
+    .attach-pic { width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+    .attach-pic[hidden] { display: none; }
+
+    .which { width: 100%; margin: 18px 0 0; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 0.95rem; }
+    .which caption { padding: 0 0 8px; text-align: left; font-size: 1.1rem; font-weight: 600; }
+    .which th, .which td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .which th { font-weight: 600; background: var(--tint); }
+    .which tr:last-child td { border-bottom: 0; }
+
+    .asset-body { display: flex; gap: 14px; align-items: flex-start; }
+    .prompt { flex: 1; margin: 0; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--tint); font-size: 0.95rem; white-space: pre-wrap; }
+    .preview { flex: none; width: 150px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .preview[hidden] { display: none; }
+
+    .asset-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font-size: 0.9rem; color: var(--ink-soft); }
+    .copy { border: 0; border-radius: 6px; padding: 8px 16px; background: var(--accent); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .copy:hover { background: var(--accent-deep); }
+    .copy.is-done { background: var(--ok); }
+
+    .note { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: #f8ecd0; border: 1px solid #e6d3a3; font-size: 0.93rem; }
+
+    @media (max-width: 620px) {
+      .bar { position: static; }
+      .asset-body { flex-direction: column; }
+      .preview { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { .meter span { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="progress" aria-live="polite">
+      <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+      <span id="progressText">Checking folder</span>
+      <button class="linkbtn" id="recheck" type="button">Check folder again</button>
+    </div>
+  </div>
+
+  <main>
+    <h1>Nine pictures, no video</h1>
+    <p class="lede">
+      One picture of the bay from above, two villa cutaways, and six pictures inside the villas. Make them in this order, because later pictures need an earlier one attached. Every card below says which picture to attach.
+    </p>
+
+    <table class="which">
+      <caption>Which picture to attach in Higgsfield</caption>
+      <thead><tr><th>When you make</th><th>Attach this picture</th></tr></thead>
+      <tbody>
+        <tr><td>Picture 1, the bay from above</td><td>Nothing</td></tr>
+        <tr><td>Picture 2, Beach Villa cutaway<br>Picture 3, Hill Pool Villa cutaway</td><td>Picture 1, the bay</td></tr>
+        <tr><td>Pictures 4 to 6, inside the Beach Villa</td><td>Picture 2, Beach Villa cutaway</td></tr>
+        <tr><td>Pictures 7 to 9, inside the Hill Pool Villa</td><td>Picture 3, Hill Pool Villa cutaway</td></tr>
+      </tbody>
+    </table>
+
+    <div class="model">
+      <p class="label">Model to pick in Higgsfield</p>
+      <p class="name">Nano Banana Pro</p>
+      <p class="why">Marked Unlimited in your Higgsfield account, so with the Unlimited switch on it costs no credits. Use it for all nine so they share one look.</p>
+      <ul class="chips"><li>Unlimited switch on</li><li>Resolution 2K</li><li>Every picture 16:9</li></ul>
+    </div>
+
+    <p class="note">
+      <b>You only send me the pictures.</b> Download them as they come out of Higgsfield and send
+      me the zip. I name them, clean them up and place every marker by looking at your pictures.
+    </p>
+
+    <div id="groups"></div>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const DIR = "assets/bay";
+    const TYPES = ["jpg", "png", "webp", "jpeg"];
+
+    const LOOK = "Photorealistic, cinematic, extremely detailed, rich natural colours. No people, no text, no logos, no labels, no signs.";
+    const STYLE = "Style throughout: barefoot ultra-luxury. Soaring thatched ceilings on dark teak beams, hand-laid pale stone, weathered timber, handwoven cane and rattan, ivory linen, hammered brass lanterns, and terracotta and sea-green cushions.";
+    const BACK = "The whole villa and its garden are in the picture, centred, on a plain, flat, pale sand-coloured background (colour #f3e9d8) with nothing else around it and only a very soft shadow under the model.";
+    const ROOM = (what) => `Use the attached image: this is part of that same villa, built from the same materials. ${what} ${STYLE} Golden late-afternoon light pours in low from one side, lanterns are just lit, and outside are green palms and a glowing turquoise sea. Wide photograph for the cover of a luxury travel magazine, taken at eye level, with great depth. ${LOOK} 16:9.`;
+
+    const GROUPS = [
+      {
+        title: "The bay from above",
+        intro: "Make this one first and attach nothing. This is the picture the whole site stands on, so make three or four and keep the most striking one. You will attach it later when you make the two villa cutaways.",
+        note: "<b>Check before going on:</b> it is taken from over the sea at sunset with the hill rising behind, you can count four villas along the beach and three on the hillside above them, and none is hidden by trees. I put a pin on each one, so they all need to be easy to see. If villas are missing or merged together, generate it again.",
+        items: [
+          { file: "bay", title: "The bay, from a drone",
+            text: `A breathtaking cinematic aerial photograph of an ultra-luxury private villa resort hidden in a small crescent bay on a wild tropical coast, at golden hour just before sunset. It is taken from a drone flying low over the sea and looking back at the shore at about 40 degrees, so the picture has depth: sea in front, beach in the middle, a steep jungle hillside rising behind, and sky at the top. The low sun comes from the left, with long soft palm shadows across the sand and a warm golden glow on every roof. Bottom of the picture: a glass-clear turquoise lagoon over white sand, with darker patches of reef, turning deep blue in the two bottom corners. A long timber jetty runs from the beach out toward the camera in the bottom centre, lit by small lanterns, with two traditional wooden boats tied to it. Middle of the picture: a sweeping curve of white sand. Along it stand four large, separate beach villas in a row, each with a high sculpted thatched roof, a timber deck, a private swimming pool glowing bright turquoise from underwater lights, day beds, and warm light glowing from inside. Behind them the hillside rises steeply, covered in dense green jungle and tall coconut palms. Three larger, separate villas are stepped up this hillside at three different heights, each on its own stone terrace with a long glowing infinity pool at its edge and warm lights inside. At the left end of the beach is an open-sided restaurant pavilion under one huge old tree hung with lanterns. At the right end is a low spa pavilion beside a lily pond in a palm grove. Winding stone paths lit by tiny lanterns join everything. Top of the picture: forested peaks with a thin low mist catching the golden light, under a soft sky of peach and gold; the top left corner is calm, open sky. Every one of the seven villas is large, clearly visible and well separated, and none is hidden by trees. No other buildings, no roads, no cars. Award-winning luxury travel magazine cover photograph, medium format camera, extremely detailed, rich and natural colour. ${LOOK} 16:9.` },
+        ],
+      },
+      {
+        title: "The two villa cutaways",
+        intro: "Each is a cutaway model of one villa, like an architect's model with the roof lifted off. For both, attach Picture 1 (the bay).",
+        note: "<b>Check each cutaway:</b> the background is plain and pale with nothing else in it, the whole villa is in the picture, and you can see the three places listed in the prompt. I put a dot on each one.",
+        items: [
+          { file: "plan-beach", title: "Beach Villa cutaway", ref: "bay",
+            text: `Use the attached image: this is one of the beach villas from that resort, shown as a cutaway isometric model with the roof removed, seen from above at a three-quarter angle. ${BACK} The villa has: a living room with sofas, open on two sides; a bedroom with a four-poster bed; a bathroom; and outside, a timber deck with a long narrow swimming pool glowing turquoise, two day beds and a small dining table, a low garden wall, a few palms, and a strip of sand along the front. ${STYLE} Warm, soft light from one side, with tiny lights glowing inside the rooms and under the pool water. Exquisite architectural model render. ${LOOK} No dimensions. 16:9.` },
+          { file: "plan-hill", title: "Hill Pool Villa cutaway", ref: "bay",
+            text: `Use the attached image: this is one of the hill villas from that resort, shown as a cutaway isometric model with the roof removed, seen from above at a three-quarter angle. ${BACK} The villa has: one long bedroom with a large bed facing a wall of open teak doors; at one end, a small walled garden with a stone bathtub and an outdoor shower among banana palms; and in front, a stone terrace with a long infinity pool glowing turquoise and two sun beds. A few palms stand around it. ${STYLE} Warm, soft light from one side, with tiny lights glowing inside the room and under the pool water. Exquisite architectural model render. ${LOOK} No dimensions. 16:9.` },
+        ],
+      },
+      {
+        title: "Inside the Beach Villa",
+        intro: "Three pictures. For every one, attach Picture 2 (the Beach Villa cutaway), so they look like the same villa.",
+        items: [
+          { file: "beach-living", title: "Beach Villa living room", ref: "plan-beach", text: ROOM("The living room: a high thatched ceiling with dark teak beams, a slow ceiling fan, a deep white sofa and cane armchairs around a low teak table, and folding doors wide open on two sides to the garden and the pool.") },
+          { file: "beach-bedroom", title: "Beach Villa bedroom", ref: "plan-beach", text: ROOM("The bedroom: a dark teak four-poster bed with white netting and white linen, facing open doors with the swimming pool directly outside and the sea beyond it.") },
+          { file: "beach-deck", title: "Beach Villa pool deck", ref: "plan-beach", text: ROOM("The pool deck, outdoors: a long narrow swimming pool with turquoise water beside a timber deck, two day beds with white cushions under a thatched shade, a small table set for breakfast, and a low gate opening straight onto the sand and the sea.") },
+        ],
+      },
+      {
+        title: "Inside the Hill Pool Villa",
+        intro: "Three pictures. For every one, attach Picture 3 (the Hill Pool Villa cutaway).",
+        items: [
+          { file: "hill-bedroom", title: "Hill Pool Villa bedroom", ref: "plan-hill", text: ROOM("The bedroom: one long room under a pitched timber ceiling, a large bed with white linen in the middle of the room facing a full wall of open teak doors, with an infinity pool and the whole bay far below seen through them.") },
+          { file: "hill-bath", title: "Hill Pool Villa garden bath", ref: "plan-hill", text: ROOM("The garden bathroom, outdoors: a small walled garden open to the sky with a smooth grey stone bathtub, an outdoor rain shower on a white wall, a teak bench with folded towels, banana palms, and pebbles on the ground.") },
+          { file: "hill-pool", title: "Hill Pool Villa infinity pool", ref: "plan-hill", text: ROOM("The infinity pool, outdoors: a long pool of still turquoise water whose far edge disappears into a view of the crescent bay and the sea far below, two sun beds on a stone terrace, palms on both sides, and the sun setting over the water.") },
+        ],
+      },
+    ];
+
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // Every picture gets a number, so "attach Picture 2" always means one thing.
+    const numbered = {};
+    GROUPS.flatMap((g) => g.items).forEach((item, n) => { item.n = n + 1; numbered[item.file] = item; });
+
+    const attachLine = (item) => {
+      if (!item.ref) return `<p class="attach is-none"><b>Attach:</b> nothing. Only paste the prompt.</p>`;
+      const r = numbered[item.ref];
+      return `<p class="attach"><b>Attach:</b> Picture ${r.n}, ${esc(r.title)}<img class="attach-pic" alt="" hidden data-ref="${esc(r.file)}"></p>`;
+    };
+
+    const cards = [];
+    GROUPS.forEach((group, i) => {
+      const section = document.createElement("section");
+      section.className = "step";
+      section.innerHTML =
+        `<h2><span class="num">${i + 1}</span> ${esc(group.title)}</h2>` +
+        `<p>${esc(group.intro)}</p>` +
+        (group.note ? `<p class="note">${group.note}</p>` : "");
+      group.items.forEach((item) => {
+        const el = document.createElement("article");
+        el.className = "asset";
+        el.innerHTML =
+          `<div class="asset-head"><span class="pic-num">Picture ${item.n}</span><h3>${esc(item.title)}</h3><span class="status">Not in the site yet</span></div>` +
+          attachLine(item) +
+          `<div class="asset-body"><p class="prompt"></p><img class="preview" alt="" hidden></div>` +
+          `<div class="asset-foot"><button class="copy" type="button">Copy prompt</button>` +
+          `<span>Goes in the site as <code>${esc(item.file)}.jpg</code></span></div>`;
+        el.querySelector(".prompt").textContent = item.text;
+        el.querySelector(".copy").addEventListener("click", (e) => copy(item.text, e.currentTarget));
+        section.append(el);
+        cards.push({ el, file: item.file });
+      });
+      document.getElementById("groups").append(section);
+    });
+
+    async function copy(text, button) {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; }
+      catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.append(ta); ta.select();
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        ta.remove();
+      }
+      button.textContent = ok ? "Copied" : "Select the text and copy it";
+      button.classList.toggle("is-done", ok);
+      window.setTimeout(() => { button.textContent = "Copy prompt"; button.classList.remove("is-done"); }, 1800);
+    }
+
+    function findStill(file) {
+      return new Promise((resolve) => {
+        const attempt = (n) => {
+          if (n >= TYPES.length) return resolve(null);
+          const url = `${DIR}/${file}.${TYPES[n]}`;
+          const img = new Image();
+          img.onload = () => resolve(url);
+          img.onerror = () => attempt(n + 1);
+          img.src = `${url}?t=${Date.now()}`;
+        };
+        attempt(0);
+      });
+    }
+
+    let run = 0;
+    async function checkFolder() {
+      const mine = ++run;
+      const found = await Promise.all(cards.map((c) => findStill(c.file)));
+      if (mine !== run) return;
+      found.forEach((url, i) => {
+        const card = cards[i];
+        card.el.classList.toggle("is-found", Boolean(url));
+        card.el.querySelector(".status").textContent = url ? "In the site" : "Not in the site yet";
+        const preview = card.el.querySelector(".preview");
+        preview.hidden = !url;
+        if (url) preview.src = url;
+      });
+      // Show a small copy of the picture to attach, once that picture is in the site.
+      const urls = {};
+      cards.forEach((c, i) => { urls[c.file] = found[i]; });
+      document.querySelectorAll(".attach-pic").forEach((img) => {
+        const url = urls[img.dataset.ref];
+        img.hidden = !url;
+        if (url) img.src = url;
+      });
+      const done = found.filter(Boolean).length;
+      document.getElementById("meterFill").style.width = `${(done / cards.length) * 100}%`;
+      document.getElementById("progressText").textContent =
+        done === cards.length ? `All ${cards.length} pictures are in the site` : `${done} of ${cards.length} pictures in the site`;
+    }
+
+    document.getElementById("recheck").addEventListener("click", checkFolder);
+    window.addEventListener("focus", checkFolder);
+    checkFolder();
+  })();
+  </script>
+</body>
+</html>

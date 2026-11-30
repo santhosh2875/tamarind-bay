@@ -1,0 +1,996 @@
+:root {
+  --sand: #f3e9d8;         /* warm sand: the page, and the background of the villa cutaways */
+  --sheet: #fcf7ee;        /* a shade lighter: cards and the panel */
+  --ink: #22302c;
+  --soft: #5f6b63;
+  --rule: #dfd2bb;
+  --clay: #c2582f;         /* the one accent: what can be opened */
+  --clay-deep: #9f4420;
+  --palm: #2f6148;         /* the hill villas */
+  --lagoon: #0e7c84;
+
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --text: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --pad: clamp(18px, 3vw, 48px);
+  --bar-h: 70px;
+  --panel-w: clamp(350px, 31vw, 450px);
+  --round: 14px;
+  --shadow: 0 10px 34px rgba(34, 48, 44, 0.22);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--sand);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* A picture slot. Empty slots say which file they are waiting for. */
+.pic {
+  background: #e7dcc6 center / cover no-repeat;
+}
+
+.pic.is-empty {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--soft);
+  outline: 1px dashed #c3b598;
+  outline-offset: -10px;
+}
+
+.pic.is-empty::after {
+  content: "Add " attr(data-file) " to assets/bay";
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-block;
+  padding: 0.72em 1.5em;
+  border: 1px solid var(--clay);
+  border-radius: 999px;
+  background: var(--clay);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn:hover {
+  background: var(--clay-deep);
+  border-color: var(--clay-deep);
+}
+
+.btn-line {
+  border-color: var(--ink);
+  background: none;
+  color: var(--ink);
+}
+
+.btn-line:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+}
+
+/* ---------- Header ---------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--bar-h);
+  padding: 0 var(--pad);
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.mark {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--sheet);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.3rem;
+  line-height: 1;
+  box-shadow: var(--shadow);
+}
+
+.mark small {
+  margin-left: 8px;
+  padding-left: 10px;
+  border-left: 1px solid var(--rule);
+  font-family: var(--text);
+  font-weight: 400;
+  font-size: 0.84rem;
+  color: var(--soft);
+}
+
+/* ---------- The three views ---------- */
+
+.view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sand);
+  will-change: transform, opacity;
+}
+
+/* A box the shape of the picture (16:9) that always covers the screen, so
+   pins placed on it in percent stay on the same part of the picture. It is
+   pinned to the right edge, where the villas are: a narrow window loses
+   open sea on the left, never a villa. */
+.frame {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  transform: translateY(-50%);
+}
+
+.frame > .pic {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- 1. The bay ---------- */
+
+.pins {
+  position: absolute;
+  inset: 0;
+}
+
+/* A villa on the picture. */
+.pin {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--clay);
+  box-shadow: 0 3px 12px rgba(34, 48, 44, 0.45);
+  cursor: pointer;
+  transition: transform 220ms var(--ease), box-shadow 220ms ease;
+}
+
+.pin-hill {
+  background: var(--palm);
+}
+
+/* A place that is not a villa: smaller and hollow. */
+.pin-spot {
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-width: 2px;
+  background: rgba(34, 48, 44, 0.45);
+  cursor: default;
+}
+
+.pin.is-warm {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.4), 0 3px 12px rgba(34, 48, 44, 0.45);
+}
+
+.pin:hover,
+.pin:focus-visible {
+  transform: scale(1.3);
+  outline: none;
+  z-index: 3;
+}
+
+.flag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%) translateY(4px);
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 250px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.flag b {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.flag small {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.pin:hover .flag,
+.pin:focus-visible .flag {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+/* Title card, bottom left, over the open sea so the sky stays clear. */
+.lead {
+  position: absolute;
+  left: var(--pad);
+  bottom: 24px;
+  width: min(34rem, 42vw);
+  padding: 20px 24px 18px;
+  border-radius: var(--round);
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+}
+
+.lead h1 {
+  font-family: var(--display);
+  font-weight: 450;
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lead p {
+  margin-top: 10px;
+  color: var(--soft);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.facts dt,
+.panel-facts dt {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+
+.facts dd,
+.panel-facts dd {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+/* The villas as cards, bottom right. */
+.tray {
+  position: absolute;
+  right: var(--pad);
+  bottom: 24px;
+  display: flex;
+  gap: 12px;
+}
+
+.tray-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: clamp(280px, 25vw, 340px);
+  padding: 10px;
+  border-radius: var(--round);
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  transition: transform 240ms var(--ease);
+}
+
+.tray .is-hot .tray-card,
+.tray-card:hover {
+  transform: translateY(-6px);
+}
+
+.tray-pic {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background-color: var(--sand);
+}
+
+.tray-pic.is-empty {
+  padding: 0;
+  outline: none;
+}
+
+.tray-pic.is-empty::after,
+.room-thumb.is-empty::after,
+.thumb.is-empty::after {
+  content: "";
+}
+
+.tray-words {
+  display: grid;
+  gap: 2px;
+}
+
+.tray-words b {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.tray-beach .tray-words b::before,
+.tray-hill .tray-words b::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+.tray-hill .tray-words b::before {
+  background: var(--palm);
+}
+
+.tray-line {
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.tray-meta {
+  margin-top: 2px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+
+/* Mid-width windows: the two cards sit closer, so the title card takes
+   whatever room is left beside the villa cards. */
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .tray-card {
+    width: 280px;
+  }
+
+  .lead {
+    width: min(34rem, calc(100vw - 2 * var(--pad) - 592px));
+  }
+}
+
+/* Narrower still: the villa cards stack on the right. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .tray {
+    flex-direction: column;
+  }
+
+  .tray-card {
+    width: 280px;
+  }
+
+  .lead {
+    width: min(34rem, calc(100vw - 2 * var(--pad) - 300px));
+  }
+}
+
+/* A small, short window: keep the title card low so it stays off the shore. */
+@media (min-width: 900px) and (max-width: 1320px) and (max-height: 680px) {
+  .lead p {
+    display: none;
+  }
+}
+
+/* On wide screens the places are read from their pins. */
+.spot-list {
+  display: none;
+}
+
+/* ---------- 2. A villa ---------- */
+
+.view-villa {
+  display: grid;
+  grid-template-columns: var(--panel-w) minmax(0, 1fr);
+}
+
+.panel {
+  overflow-y: auto;
+  padding: calc(var(--bar-h) + 14px) clamp(20px, 2.3vw, 36px) 26px;
+  background: var(--sheet);
+  border-right: 1px solid var(--rule);
+}
+
+.panel-where {
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+
+.panel h2 {
+  margin-top: 2px;
+  font-family: var(--display);
+  font-weight: 450;
+  font-size: clamp(2.3rem, 3.5vw, 3.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.panel-text {
+  margin-top: 12px;
+  font-size: 0.96rem;
+  color: var(--soft);
+}
+
+.panel-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.room-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.room-list a {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 11px;
+  transition: background-color 180ms ease;
+}
+
+.room-list .is-hot a,
+.room-list a:hover {
+  background: #f1e6d1;
+}
+
+.room-thumb {
+  display: block;
+  aspect-ratio: 16 / 11;
+  border-radius: 7px;
+}
+
+.room-thumb.is-empty {
+  padding: 0;
+  outline: none;
+}
+
+.room-name {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+.room-go {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+
+/* How many nights, and what that costs. */
+.stay {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--round);
+  background: #f1e6d1;
+}
+
+.stay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 2.2em;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stay-total {
+  margin-top: 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stay-note {
+  margin-top: 2px;
+  font-size: 0.86rem;
+  color: var(--soft);
+}
+
+.panel-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.small-print {
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: #84897c;
+}
+
+.plan {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: calc(var(--bar-h) + 8px) clamp(12px, 2vw, 36px) 24px;
+}
+
+/* The cutaway picture, shown whole. Dots are placed on it in percent. */
+.plan-frame {
+  position: relative;
+  width: min(100%, calc((100vh - var(--bar-h) - 40px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+.plan-frame > .pic {
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  background-size: contain;
+  /* Fade the last sliver of each edge into the page. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+
+.plan-frame > .pic.is-empty {
+  background-color: #e7dcc6;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+}
+
+.dot {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--clay);
+  box-shadow: 0 3px 12px rgba(34, 48, 44, 0.35);
+  transition: transform 220ms var(--ease), box-shadow 220ms ease;
+}
+
+.dot.is-hot,
+.dot:focus-visible {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 7px rgba(194, 88, 47, 0.25), 0 3px 12px rgba(34, 48, 44, 0.35);
+  outline: none;
+  z-index: 2;
+}
+
+.dot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--sheet);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.98rem;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.dot.is-hot .dot-label,
+.dot:focus-visible .dot-label {
+  opacity: 1;
+}
+
+/* ---------- 3. A room ---------- */
+
+.room-pics,
+.room-pics > div {
+  position: absolute;
+  inset: 0;
+}
+
+.room-copy {
+  position: absolute;
+  left: var(--pad);
+  bottom: 24px;
+  width: min(25rem, 40vw);
+  padding: 20px 22px;
+  border-radius: var(--round);
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+}
+
+.room-where {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+
+.room-copy h2 {
+  font-family: var(--display);
+  font-weight: 450;
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.room-text {
+  margin-top: 8px;
+  color: var(--soft);
+}
+
+.back {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.back:hover {
+  color: var(--clay-deep);
+}
+
+.thumbs {
+  position: absolute;
+  right: var(--pad);
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.thumbs a {
+  display: block;
+  width: clamp(96px, 9vw, 132px);
+  padding: 5px 5px 7px;
+  border-radius: 11px;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  transition: transform 220ms var(--ease);
+}
+
+.thumbs a:hover {
+  transform: translateY(-5px);
+}
+
+.thumb {
+  display: block;
+  aspect-ratio: 16 / 11;
+  border-radius: 7px;
+}
+
+.thumb.is-empty {
+  padding: 0;
+  outline: none;
+}
+
+.thumb-name {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.thumbs a[aria-current="true"] {
+  background: var(--clay);
+  color: #fff;
+}
+
+/* ---------- Finding positions ---------- */
+
+.place-read {
+  position: fixed;
+  right: 12px;
+  top: calc(var(--bar-h) + 12px);
+  z-index: 40;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: #fff;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+/* ---------- Phones and narrow windows: each view is a normal page ---------- */
+
+@media (max-width: 899px) {
+  :root {
+    --bar-h: 60px;
+  }
+
+  .bar {
+    background: rgba(243, 233, 216, 0.94);
+    border-bottom: 1px solid var(--rule);
+    pointer-events: auto;
+  }
+
+  .mark {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .mark small {
+    display: none;
+  }
+
+  .bar .btn {
+    padding: 0.5em 1.1em;
+    font-size: 0.88rem;
+  }
+
+  .view {
+    position: relative;
+    inset: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: var(--bar-h) 0 32px;
+  }
+
+  /* The picture is shown whole, across the top. */
+  .frame {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: none;
+  }
+
+  .pin {
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-width: 2px;
+  }
+
+  .pin-spot {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+  }
+
+  .flag {
+    display: none;
+  }
+
+  .lead {
+    position: static;
+    width: auto;
+    padding: 24px var(--pad) 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .lead h1 {
+    font-size: clamp(2.5rem, 11vw, 3.4rem);
+  }
+
+  .tray {
+    position: static;
+    flex-direction: column;
+    margin: 24px var(--pad) 0;
+  }
+
+  .tray-card {
+    width: auto;
+    box-shadow: none;
+    border: 1px solid var(--rule);
+  }
+
+  .spot-list {
+    display: block;
+    margin: 28px var(--pad) 0;
+  }
+
+  .spot-list h2 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 1.4rem;
+  }
+
+  .spot-list li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .spot-list span {
+    font-size: 0.92rem;
+    color: var(--soft);
+  }
+
+  .view-villa {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .plan {
+    padding: 8px 0 0;
+  }
+
+  .plan-frame {
+    width: 100%;
+  }
+
+  .dot {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+  }
+
+  .panel {
+    overflow: visible;
+    padding: 20px var(--pad) 0;
+    background: none;
+    border-right: 0;
+  }
+
+  .room-pics {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .room-copy {
+    position: static;
+    width: auto;
+    padding: 20px var(--pad) 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .thumbs {
+    position: static;
+    padding: 18px var(--pad) 0;
+    overflow-x: auto;
+  }
+
+  .thumbs a {
+    flex: none;
+    width: 112px;
+    box-shadow: none;
+    border: 1px solid var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
